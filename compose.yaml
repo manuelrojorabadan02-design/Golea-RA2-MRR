@@ -1,0 +1,30 @@
+name: golea-ra2-mrr
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: golea_prueba
+      MARIADB_USER: golea_app
+      MARIADB_PASSWORD: "${GOLEA_PASSWORD:?Define GOLEA_PASSWORD en .env}"
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: "3306"
+    ports:
+      - "127.0.0.1:8085:80"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+volumes:
+  datos: {}
